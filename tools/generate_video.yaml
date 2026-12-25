@@ -1,0 +1,170 @@
+# Written by dev/build.py. Change the texts there.
+identity:
+  name: generate_video
+  author: imagera
+  label:
+    en_US: Generate video
+    zh_Hans: 生成视频
+    ja_JP: 動画を生成
+    pt_BR: Gerar vídeo
+description:
+  human:
+    en_US: Make a video from text, or bring a picture to life.
+    zh_Hans: 根据文字生成视频，或让图片动起来。
+    ja_JP: テキストから動画を作成したり、画像を動かしたりします。
+    pt_BR: Cria um vídeo a partir de texto ou dá movimento a uma imagem.
+  llm: 'Make a video from a description, or from a picture the user gave. It can take several minutes. This costs money on the user''s Imagera balance: run it once for each thing the user asked for, never to try things out.'
+parameters:
+- name: prompt
+  type: string
+  required: true
+  label:
+    en_US: Prompt
+    zh_Hans: 提示词
+    ja_JP: プロンプト
+    pt_BR: Prompt
+  human_description:
+    en_US: What happens in the video.
+    zh_Hans: 视频中发生的内容。
+    ja_JP: 動画で起こること。
+    pt_BR: O que acontece no vídeo.
+  llm_description: 'What happens in the video: who or what is seen, what moves, how the camera moves.'
+  form: llm
+- name: files
+  type: files
+  required: false
+  label:
+    en_US: Files
+    zh_Hans: 文件
+    ja_JP: ファイル
+    pt_BR: Arquivos
+  human_description:
+    en_US: Pictures, videos or sounds the model should use.
+    zh_Hans: 供模型使用的图片、视频或音频。
+    ja_JP: モデルに使わせる画像、動画、音声。
+    pt_BR: Imagens, vídeos ou sons que o modelo deve usar.
+  llm_description: Pictures, videos or sounds the model should use.
+  form: llm
+- name: duration
+  type: number
+  required: false
+  label:
+    en_US: Length (seconds)
+    zh_Hans: 时长（秒）
+    ja_JP: 長さ（秒）
+    pt_BR: Duração (segundos)
+  human_description:
+    en_US: Longer costs more.
+    zh_Hans: 越长费用越高。
+    ja_JP: 長いほど料金が上がります。
+    pt_BR: Quanto mais longo, mais caro.
+  llm_description: Length in seconds. Leave out unless the user asked for one; longer costs more.
+  form: llm
+- name: resolution
+  type: string
+  required: false
+  label:
+    en_US: Resolution
+    zh_Hans: 分辨率
+    ja_JP: 解像度
+    pt_BR: Resolução
+  human_description:
+    en_US: Like 480p, 720p or 1080p. Higher costs more.
+    zh_Hans: 例如 480p、720p 或 1080p。越高费用越高。
+    ja_JP: 480p、720p、1080p など。高いほど料金が上がります。
+    pt_BR: Como 480p, 720p ou 1080p. Quanto maior, mais caro.
+  llm_description: Like 480p, 720p or 1080p. Leave out unless the user asked for one; higher costs more.
+  form: llm
+- name: aspect_ratio
+  type: string
+  required: false
+  label:
+    en_US: Shape
+    zh_Hans: 画面比例
+    ja_JP: 縦横比
+    pt_BR: Formato
+  human_description:
+    en_US: Like 16:9, 9:16 or 1:1. Left empty, the model's default is used.
+    zh_Hans: 例如 16:9、9:16 或 1:1。留空则使用模型的默认值。
+    ja_JP: 16:9、9:16、1:1 など。空欄ならモデルの既定値になります。
+    pt_BR: 'Como 16:9, 9:16 ou 1:1. Vazio: vale o padrão do modelo.'
+  llm_description: The shape, like 16:9, 9:16 or 1:1. Leave out unless the user asked for one.
+  form: llm
+- name: model
+  type: dynamic-select
+  required: false
+  label:
+    en_US: Model
+    zh_Hans: 模型
+    ja_JP: モデル
+    pt_BR: Modelo
+  human_description:
+    en_US: Left empty, the plugin takes the model with the lowest starting price that accepts your input.
+    zh_Hans: 留空时，插件会使用能接受你的输入且起价最低的模型。
+    ja_JP: 空欄なら、入力を受け付けるモデルのうち開始価格が最も安いものを使います。
+    pt_BR: 'Vazio: o plugin usa o modelo de menor preço inicial que aceita o que você enviou.'
+  form: form
+- name: settings
+  type: string
+  required: false
+  label:
+    en_US: More settings
+    zh_Hans: 更多设置
+    ja_JP: その他の設定
+    pt_BR: Mais opções
+  human_description:
+    en_US: 'Other settings of the model as JSON, like {"seed": 7}. "Find models" shows what a model takes.'
+    zh_Hans: '以 JSON 填写模型的其他设置，例如 {"seed": 7}。“查找模型”会显示模型支持的设置。'
+    ja_JP: 'モデルのその他の設定を JSON で入力します（例：{"seed": 7}）。使える設定は「モデルを探す」で確認できます。'
+    pt_BR: 'Outras opções do modelo em JSON, como {"seed": 7}. "Buscar modelos" mostra o que cada modelo aceita.'
+  llm_description: 'Other settings of the model as one JSON object, like {"seed": 7}. Only settings that find_models lists for this model.'
+  form: llm
+- name: max_price_usd
+  type: number
+  required: false
+  label:
+    en_US: Price limit (US$)
+    zh_Hans: 价格上限（美元）
+    ja_JP: 料金の上限（米ドル）
+    pt_BR: Limite de preço (US$)
+  human_description:
+    en_US: A run that can cost more than this is not started.
+    zh_Hans: 可能超过此金额的任务不会启动。
+    ja_JP: この金額を超える可能性がある場合は実行しません。
+    pt_BR: Uma execução que pode custar mais do que isso não começa.
+  form: form
+- name: wait_seconds
+  type: number
+  required: false
+  label:
+    en_US: Wait (seconds)
+    zh_Hans: 等待时间（秒）
+    ja_JP: 待ち時間（秒）
+    pt_BR: Espera (segundos)
+  human_description:
+    en_US: How long to wait for the files, at most 540. After that you get a request id for "Get result".
+    zh_Hans: 等待文件的最长时间，不超过 540 秒。超时后会返回请求 ID，可用“获取结果”领取。
+    ja_JP: ファイルを待つ時間（最大 540 秒）。過ぎるとリクエスト ID が返るので、「結果を取得」で受け取れます。
+    pt_BR: Quanto tempo esperar pelos arquivos, no máximo 540. Depois disso você recebe um id para "Buscar resultado".
+  form: form
+  default: 300
+output_schema:
+  type: object
+  properties:
+    request_id:
+      type: string
+      description: The id of the run.
+    status:
+      type: string
+      description: COMPLETED, or IN_QUEUE or IN_PROGRESS when the wait was over first.
+    price_usd:
+      type: number
+      description: What the run cost in US dollars.
+    links:
+      type: array
+      items:
+        type: string
+      description: The links to the files.
+extra:
+  python:
+    source: tools/generate_video.py

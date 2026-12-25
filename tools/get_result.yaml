@@ -1,0 +1,67 @@
+# Written by dev/build.py. Change the texts there.
+identity:
+  name: get_result
+  author: imagera
+  label:
+    en_US: Get result
+    zh_Hans: 获取结果
+    ja_JP: 結果を取得
+    pt_BR: Buscar resultado
+description:
+  human:
+    en_US: Collect the files of a run that was still going.
+    zh_Hans: 领取尚未完成的任务的文件。
+    ja_JP: 実行中だったリクエストのファイルを受け取ります。
+    pt_BR: Busca os arquivos de uma execução que ainda estava em andamento.
+  llm: Collect the files of a run whose request id another tool returned with the words Still running. Costs nothing.
+parameters:
+- name: request_id
+  type: string
+  required: true
+  label:
+    en_US: Request ID
+    zh_Hans: 请求 ID
+    ja_JP: リクエスト ID
+    pt_BR: ID do pedido
+  human_description:
+    en_US: The id another tool gave you.
+    zh_Hans: 其他工具返回的 ID。
+    ja_JP: ほかのツールから返された ID。
+    pt_BR: O id que outra ferramenta devolveu.
+  llm_description: The request_id another tool returned.
+  form: llm
+- name: wait_seconds
+  type: number
+  required: false
+  label:
+    en_US: Wait (seconds)
+    zh_Hans: 等待时间（秒）
+    ja_JP: 待ち時間（秒）
+    pt_BR: Espera (segundos)
+  human_description:
+    en_US: How long to wait for the files, at most 540. After that you get a request id for "Get result".
+    zh_Hans: 等待文件的最长时间，不超过 540 秒。超时后会返回请求 ID，可用“获取结果”领取。
+    ja_JP: ファイルを待つ時間（最大 540 秒）。過ぎるとリクエスト ID が返るので、「結果を取得」で受け取れます。
+    pt_BR: Quanto tempo esperar pelos arquivos, no máximo 540. Depois disso você recebe um id para "Buscar resultado".
+  form: form
+  default: 300
+output_schema:
+  type: object
+  properties:
+    request_id:
+      type: string
+      description: The id of the run.
+    status:
+      type: string
+      description: COMPLETED, or IN_QUEUE or IN_PROGRESS when the wait was over first.
+    price_usd:
+      type: number
+      description: What the run cost in US dollars.
+    links:
+      type: array
+      items:
+        type: string
+      description: The links to the files.
+extra:
+  python:
+    source: tools/get_result.py

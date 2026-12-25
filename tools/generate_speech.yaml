@@ -1,0 +1,125 @@
+# Written by dev/build.py. Change the texts there.
+identity:
+  name: generate_speech
+  author: imagera
+  label:
+    en_US: Generate speech
+    zh_Hans: 生成语音
+    ja_JP: 音声を生成
+    pt_BR: Gerar voz
+description:
+  human:
+    en_US: Turn text into speech.
+    zh_Hans: 将文字转换为语音。
+    ja_JP: テキストを音声にします。
+    pt_BR: Transforma texto em voz.
+  llm: 'Speak a text aloud. The sound comes back as a file. This costs money on the user''s Imagera balance: run it once for each thing the user asked for, never to try things out.'
+parameters:
+- name: text
+  type: string
+  required: true
+  label:
+    en_US: Text
+    zh_Hans: 文本
+    ja_JP: テキスト
+    pt_BR: Texto
+  human_description:
+    en_US: The words to speak.
+    zh_Hans: 要朗读的文字。
+    ja_JP: 読み上げる文章。
+    pt_BR: As palavras a falar.
+  llm_description: The words to speak, exactly as they should be said.
+  form: llm
+- name: voice
+  type: string
+  required: false
+  label:
+    en_US: Voice
+    zh_Hans: 声音
+    ja_JP: 声
+    pt_BR: Voz
+  human_description:
+    en_US: The name of a voice the model has. Left empty, its default voice speaks.
+    zh_Hans: 模型支持的声音名称。留空则使用默认声音。
+    ja_JP: モデルにある声の名前。空欄なら既定の声になります。
+    pt_BR: 'O nome de uma voz do modelo. Vazio: fala a voz padrão.'
+  llm_description: The name of a voice the model has. Leave out unless the user asked for one.
+  form: llm
+- name: model
+  type: dynamic-select
+  required: false
+  label:
+    en_US: Model
+    zh_Hans: 模型
+    ja_JP: モデル
+    pt_BR: Modelo
+  human_description:
+    en_US: Left empty, the plugin takes the model with the lowest starting price that accepts your input.
+    zh_Hans: 留空时，插件会使用能接受你的输入且起价最低的模型。
+    ja_JP: 空欄なら、入力を受け付けるモデルのうち開始価格が最も安いものを使います。
+    pt_BR: 'Vazio: o plugin usa o modelo de menor preço inicial que aceita o que você enviou.'
+  form: form
+- name: settings
+  type: string
+  required: false
+  label:
+    en_US: More settings
+    zh_Hans: 更多设置
+    ja_JP: その他の設定
+    pt_BR: Mais opções
+  human_description:
+    en_US: 'Other settings of the model as JSON, like {"seed": 7}. "Find models" shows what a model takes.'
+    zh_Hans: '以 JSON 填写模型的其他设置，例如 {"seed": 7}。“查找模型”会显示模型支持的设置。'
+    ja_JP: 'モデルのその他の設定を JSON で入力します（例：{"seed": 7}）。使える設定は「モデルを探す」で確認できます。'
+    pt_BR: 'Outras opções do modelo em JSON, como {"seed": 7}. "Buscar modelos" mostra o que cada modelo aceita.'
+  llm_description: 'Other settings of the model as one JSON object, like {"seed": 7}. Only settings that find_models lists for this model.'
+  form: llm
+- name: max_price_usd
+  type: number
+  required: false
+  label:
+    en_US: Price limit (US$)
+    zh_Hans: 价格上限（美元）
+    ja_JP: 料金の上限（米ドル）
+    pt_BR: Limite de preço (US$)
+  human_description:
+    en_US: A run that can cost more than this is not started.
+    zh_Hans: 可能超过此金额的任务不会启动。
+    ja_JP: この金額を超える可能性がある場合は実行しません。
+    pt_BR: Uma execução que pode custar mais do que isso não começa.
+  form: form
+- name: wait_seconds
+  type: number
+  required: false
+  label:
+    en_US: Wait (seconds)
+    zh_Hans: 等待时间（秒）
+    ja_JP: 待ち時間（秒）
+    pt_BR: Espera (segundos)
+  human_description:
+    en_US: How long to wait for the files, at most 540. After that you get a request id for "Get result".
+    zh_Hans: 等待文件的最长时间，不超过 540 秒。超时后会返回请求 ID，可用“获取结果”领取。
+    ja_JP: ファイルを待つ時間（最大 540 秒）。過ぎるとリクエスト ID が返るので、「結果を取得」で受け取れます。
+    pt_BR: Quanto tempo esperar pelos arquivos, no máximo 540. Depois disso você recebe um id para "Buscar resultado".
+  form: form
+  default: 300
+output_schema:
+  type: object
+  properties:
+    request_id:
+      type: string
+      description: The id of the run.
+    status:
+      type: string
+      description: COMPLETED, or IN_QUEUE or IN_PROGRESS when the wait was over first.
+    price_usd:
+      type: number
+      description: What the run cost in US dollars.
+    links:
+      type: array
+      items:
+        type: string
+      description: The links to the files.
+extra:
+  python:
+    source: tools/generate_speech.py

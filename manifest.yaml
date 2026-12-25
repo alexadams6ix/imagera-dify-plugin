@@ -1,0 +1,45 @@
+version: 0.1.0
+type: plugin
+author: imagera
+name: imagera
+repo: https://github.com/alexadams6ix/imagera-dify-plugin
+contact: support@imagera.ai
+label:
+  en_US: Imagera
+  zh_Hans: Imagera
+  ja_JP: Imagera
+  pt_BR: Imagera
+description:
+  en_US: Make pictures, videos, speech and music in Dify with one Imagera API key. Models, settings and prices are read live from the API. You can check the price before a run and set a limit for it. Needs an Imagera API account with a prepaid balance; a key of the type Test returns samples and charges nothing.
+  zh_Hans: 用一个 Imagera API 密钥，在 Dify 中生成图片、视频、语音和音乐。模型、设置和价格均从 API 实时读取。运行前可以查询价格，并为每次运行设置上限。需要有预付余额的 Imagera API 账号；Test 类型的密钥只返回示例文件，不收费。
+  ja_JP: Imagera の API キー 1 つで、Dify から画像、動画、音声、音楽を作成できます。モデル、設定、料金は API から最新の内容を読み込みます。実行前に料金を確認し、上限を設定できます。前払い残高のある Imagera API アカウントが必要です。Test タイプのキーはサンプルを返し、料金はかかりません。
+  pt_BR: Crie imagens, vídeos, voz e música no Dify com uma única chave da API da Imagera. Modelos, opções e preços são lidos ao vivo da API. Você pode consultar o preço antes de rodar e definir um limite. Precisa de uma conta da API da Imagera com saldo pré-pago; uma chave do tipo Test devolve amostras e não cobra nada.
+icon: icon.png
+tags:
+- image
+- videos
+- design
+resource:
+  memory: 268435456
+  permission: {}
+plugins:
+  tools:
+  - provider/imagera.yaml
+meta:
+  version: 0.0.1
+  arch:
+  - amd64
+  - arm64
+  runner:
+    language: python
+    version: '3.12'
+    entrypoint: main
+  minimum_dify_version: 1.9.0
+created_at: '2026-12-25T00:00:00Z'
+privacy: PRIVACY.md
+verified: false
+network:
+  domains:
+  - api.imagera.ai
+  - cdn.imagera.ai
+  - media.imagera.ai

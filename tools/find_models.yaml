@@ -1,0 +1,83 @@
+# Written by dev/build.py. Change the texts there.
+identity:
+  name: find_models
+  author: imagera
+  label:
+    en_US: Find models
+    zh_Hans: 查找模型
+    ja_JP: モデルを探す
+    pt_BR: Buscar modelos
+description:
+  human:
+    en_US: Search the live model list, or read the settings of one model.
+    zh_Hans: 搜索实时模型列表，或查看某个模型的设置。
+    ja_JP: 最新のモデル一覧を検索したり、モデルの設定を確認します。
+    pt_BR: Procura na lista atual de modelos ou mostra as opções de um modelo.
+  llm: Search the models by words, or pass one model id to read every setting it takes. Costs nothing.
+parameters:
+- name: query
+  type: string
+  required: false
+  label:
+    en_US: Search
+    zh_Hans: 搜索
+    ja_JP: 検索
+    pt_BR: Busca
+  human_description:
+    en_US: Words like upscale or lip sync, or a model id.
+    zh_Hans: 英文关键词，例如 upscale 或 lip sync，也可以是模型 ID。
+    ja_JP: upscale や lip sync などの英単語、またはモデル ID。
+    pt_BR: Palavras em inglês, como upscale ou lip sync, ou o id de um modelo.
+  llm_description: English words like upscale, lip sync or dubbing, or one model id. Leave out to list the lowest-priced models.
+  form: llm
+- name: kind
+  type: select
+  required: false
+  label:
+    en_US: Makes
+    zh_Hans: 生成内容
+    ja_JP: 作成するもの
+    pt_BR: Cria
+  human_description:
+    en_US: What the model makes.
+    zh_Hans: 模型生成的内容类型。
+    ja_JP: モデルが作成するもの。
+    pt_BR: O que o modelo cria.
+  llm_description: What the model makes.
+  form: llm
+  options:
+  - value: image
+    label:
+      en_US: Pictures
+      zh_Hans: 图片
+      ja_JP: 画像
+      pt_BR: Imagens
+  - value: video
+    label:
+      en_US: Videos
+      zh_Hans: 视频
+      ja_JP: 動画
+      pt_BR: Vídeos
+  - value: audio
+    label:
+      en_US: Sound
+      zh_Hans: 音频
+      ja_JP: 音声
+      pt_BR: Áudio
+  - value: model3d
+    label:
+      en_US: 3D models
+      zh_Hans: 3D 模型
+      ja_JP: 3D モデル
+      pt_BR: Modelos 3D
+output_schema:
+  type: object
+  properties:
+    models:
+      type: array
+      items:
+        type: object
+      description: The models that fit, lowest starting price first.
+extra:
+  python:
+    source: tools/find_models.py

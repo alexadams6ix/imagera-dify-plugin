@@ -1,0 +1,89 @@
+# Written by dev/build.py. Change the texts there.
+identity:
+  name: estimate_price
+  author: imagera
+  label:
+    en_US: Check price
+    zh_Hans: 查询价格
+    ja_JP: 料金を確認
+    pt_BR: Consultar preço
+description:
+  human:
+    en_US: See what a run costs without running it.
+    zh_Hans: 只查询费用，不实际运行。
+    ja_JP: 実行せずに料金を確認します。
+    pt_BR: Mostra quanto custa uma execução sem rodar nada.
+  llm: See what a run of a model would cost in US dollars, with the same input as run_model. Nothing is run or charged.
+parameters:
+- name: model
+  type: string
+  required: true
+  label:
+    en_US: Model ID
+    zh_Hans: 模型 ID
+    ja_JP: モデル ID
+    pt_BR: ID do modelo
+  human_description:
+    en_US: The id of a model. "Find models" lists them.
+    zh_Hans: 模型的 ID，可用“查找模型”查询。
+    ja_JP: モデルの ID。「モデルを探す」で確認できます。
+    pt_BR: O id de um modelo. "Buscar modelos" mostra a lista.
+  llm_description: The id of a model, exactly as find_models returns it.
+  form: llm
+- name: prompt
+  type: string
+  required: false
+  label:
+    en_US: Prompt
+    zh_Hans: 提示词
+    ja_JP: プロンプト
+    pt_BR: Prompt
+  human_description:
+    en_US: For models that take text.
+    zh_Hans: 适用于接受文字的模型。
+    ja_JP: テキストを受け付けるモデル用。
+    pt_BR: Para modelos que recebem texto.
+  llm_description: The text for the model, when it takes one.
+  form: llm
+- name: files
+  type: files
+  required: false
+  label:
+    en_US: Files
+    zh_Hans: 文件
+    ja_JP: ファイル
+    pt_BR: Arquivos
+  human_description:
+    en_US: Pictures, videos or sounds the model should use.
+    zh_Hans: 供模型使用的图片、视频或音频。
+    ja_JP: モデルに使わせる画像、動画、音声。
+    pt_BR: Imagens, vídeos ou sons que o modelo deve usar.
+  llm_description: Pictures, videos or sounds the model should use.
+  form: llm
+- name: settings
+  type: string
+  required: false
+  label:
+    en_US: More settings
+    zh_Hans: 更多设置
+    ja_JP: その他の設定
+    pt_BR: Mais opções
+  human_description:
+    en_US: 'Other settings of the model as JSON, like {"seed": 7}. "Find models" shows what a model takes.'
+    zh_Hans: '以 JSON 填写模型的其他设置，例如 {"seed": 7}。“查找模型”会显示模型支持的设置。'
+    ja_JP: 'モデルのその他の設定を JSON で入力します（例：{"seed": 7}）。使える設定は「モデルを探す」で確認できます。'
+    pt_BR: 'Outras opções do modelo em JSON, como {"seed": 7}. "Buscar modelos" mostra o que cada modelo aceita.'
+  llm_description: 'Other settings of the model as one JSON object, like {"seed": 7}. Only settings that find_models lists for this model.'
+  form: llm
+output_schema:
+  type: object
+  properties:
+    model:
+      type: string
+      description: The id of the model.
+    price_usd:
+      type: number
+      description: What the run would cost in US dollars.
+extra:
+  python:
+    source: tools/estimate_price.py

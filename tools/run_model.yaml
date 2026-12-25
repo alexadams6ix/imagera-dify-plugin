@@ -1,0 +1,126 @@
+# Written by dev/build.py. Change the texts there.
+identity:
+  name: run_model
+  author: imagera
+  label:
+    en_US: Run any model
+    zh_Hans: 运行任意模型
+    ja_JP: 任意のモデルを実行
+    pt_BR: Rodar qualquer modelo
+description:
+  human:
+    en_US: 'Run any model by its id: upscalers, lip sync, sound effects, 3D and more.'
+    zh_Hans: 按 ID 运行任意模型：放大、对口型、音效、3D 等。
+    ja_JP: ID を指定して任意のモデルを実行します。高解像度化、リップシンク、効果音、3D など。
+    pt_BR: 'Roda qualquer modelo pelo id: ampliação, sincronia labial, efeitos sonoros, 3D e mais.'
+  llm: 'Run any model by its id, for what the other tools do not cover. Call find_models first to see what the model needs. This costs money on the user''s Imagera balance: run it once for each thing the user asked for, never to try things out.'
+parameters:
+- name: model
+  type: string
+  required: true
+  label:
+    en_US: Model ID
+    zh_Hans: 模型 ID
+    ja_JP: モデル ID
+    pt_BR: ID do modelo
+  human_description:
+    en_US: The id of a model. "Find models" lists them.
+    zh_Hans: 模型的 ID，可用“查找模型”查询。
+    ja_JP: モデルの ID。「モデルを探す」で確認できます。
+    pt_BR: O id de um modelo. "Buscar modelos" mostra a lista.
+  llm_description: The id of a model, exactly as find_models returns it.
+  form: llm
+- name: prompt
+  type: string
+  required: false
+  label:
+    en_US: Prompt
+    zh_Hans: 提示词
+    ja_JP: プロンプト
+    pt_BR: Prompt
+  human_description:
+    en_US: For models that take text.
+    zh_Hans: 适用于接受文字的模型。
+    ja_JP: テキストを受け付けるモデル用。
+    pt_BR: Para modelos que recebem texto.
+  llm_description: The text for the model, when it takes one.
+  form: llm
+- name: files
+  type: files
+  required: false
+  label:
+    en_US: Files
+    zh_Hans: 文件
+    ja_JP: ファイル
+    pt_BR: Arquivos
+  human_description:
+    en_US: Pictures, videos or sounds the model should use.
+    zh_Hans: 供模型使用的图片、视频或音频。
+    ja_JP: モデルに使わせる画像、動画、音声。
+    pt_BR: Imagens, vídeos ou sons que o modelo deve usar.
+  llm_description: Pictures, videos or sounds the model should use.
+  form: llm
+- name: settings
+  type: string
+  required: false
+  label:
+    en_US: More settings
+    zh_Hans: 更多设置
+    ja_JP: その他の設定
+    pt_BR: Mais opções
+  human_description:
+    en_US: 'Other settings of the model as JSON, like {"seed": 7}. "Find models" shows what a model takes.'
+    zh_Hans: '以 JSON 填写模型的其他设置，例如 {"seed": 7}。“查找模型”会显示模型支持的设置。'
+    ja_JP: 'モデルのその他の設定を JSON で入力します（例：{"seed": 7}）。使える設定は「モデルを探す」で確認できます。'
+    pt_BR: 'Outras opções do modelo em JSON, como {"seed": 7}. "Buscar modelos" mostra o que cada modelo aceita.'
+  llm_description: 'Other settings of the model as one JSON object, like {"seed": 7}. Only settings that find_models lists for this model.'
+  form: llm
+- name: max_price_usd
+  type: number
+  required: false
+  label:
+    en_US: Price limit (US$)
+    zh_Hans: 价格上限（美元）
+    ja_JP: 料金の上限（米ドル）
+    pt_BR: Limite de preço (US$)
+  human_description:
+    en_US: A run that can cost more than this is not started.
+    zh_Hans: 可能超过此金额的任务不会启动。
+    ja_JP: この金額を超える可能性がある場合は実行しません。
+    pt_BR: Uma execução que pode custar mais do que isso não começa.
+  form: form
+- name: wait_seconds
+  type: number
+  required: false
+  label:
+    en_US: Wait (seconds)
+    zh_Hans: 等待时间（秒）
+    ja_JP: 待ち時間（秒）
+    pt_BR: Espera (segundos)
+  human_description:
+    en_US: How long to wait for the files, at most 540. After that you get a request id for "Get result".
+    zh_Hans: 等待文件的最长时间，不超过 540 秒。超时后会返回请求 ID，可用“获取结果”领取。
+    ja_JP: ファイルを待つ時間（最大 540 秒）。過ぎるとリクエスト ID が返るので、「結果を取得」で受け取れます。
+    pt_BR: Quanto tempo esperar pelos arquivos, no máximo 540. Depois disso você recebe um id para "Buscar resultado".
+  form: form
+  default: 300
+output_schema:
+  type: object
+  properties:
+    request_id:
+      type: string
+      description: The id of the run.
+    status:
+      type: string
+      description: COMPLETED, or IN_QUEUE or IN_PROGRESS when the wait was over first.
+    price_usd:
+      type: number
+      description: What the run cost in US dollars.
+    links:
+      type: array
+      items:
+        type: string
+      description: The links to the files.
+extra:
+  python:
+    source: tools/run_model.py
