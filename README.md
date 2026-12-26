@@ -26,6 +26,8 @@ The plugin holds no list of models. It reads the models, their settings and thei
 2. Make a key. A key of the type **Test** answers with sample files and charges nothing, which is enough to build and check a workflow. A live key needs a prepaid balance.
 3. In Dify, open the plugin, choose **Authorize** and paste the key. Dify checks it with a request that costs nothing.
 
+The same steps are in our [Dify guide](https://platform.imagera.ai/docs/integrations#dify).
+
 ## Use it in a workflow
 
 Add **Generate image** to a workflow, connect the prompt and run it. The picture arrives in the node's `files`, like any other file in Dify. These variables come with it:
