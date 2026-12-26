@@ -54,7 +54,7 @@ Give the agent **Find models** and **Check price** next to the tools that make t
 - Files you attach may have up to 50 MB (videos 100 MB). A key of the type Test cannot upload files, so try Edit image with a live key.
 - A result of more than 30 MB comes back as a link, because Dify agents take no larger files from a plugin.
 - The links work while the file is in your Imagera library. Videos are deleted there after 7 to 90 days, depending on your plan. Dify keeps its own copy of every file it was handed.
-- Runs carry the tag `dify`, so you can see what this plugin spent under usage in the console.
+- Runs carry the tag `dify`. `GET /v1/usage?group_by=tag` in the [Imagera API](https://platform.imagera.ai/docs) tells you what this plugin spent.
 - The content filter of a model cannot be switched off from this plugin.
 
 ## When something goes wrong

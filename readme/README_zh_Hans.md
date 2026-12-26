@@ -54,7 +54,7 @@
 - 附加的文件最大 50 MB（视频 100 MB）。Test 类型的密钥不能上传文件，因此请用正式密钥试用“编辑图片”。
 - 超过 30 MB 的结果会以链接形式返回，因为 Dify 智能体不接受插件传来的更大文件。
 - 只要文件还在你的 Imagera 素材库中，链接就有效。视频会在 7 到 90 天后从素材库删除，具体取决于你的方案。Dify 会保存它收到的每个文件的副本。
-- 运行会带有 `dify` 标签，你可以在控制台的用量中查看本插件的花费。
+- 运行会带有 `dify` 标签。通过 [Imagera API](https://platform.imagera.ai/docs) 的 `GET /v1/usage?group_by=tag` 可以查看本插件的花费。
 - 本插件不能关闭模型的内容过滤。
 
 问题与反馈：[提交 issue](https://github.com/alexadams6ix/imagera-dify-plugin/issues)，或写信至 support@imagera.ai。插件发送哪些数据、发送到哪里：[PRIVACY.md](../PRIVACY.md)。

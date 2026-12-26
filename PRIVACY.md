@@ -10,7 +10,7 @@ A request carries:
 
 - your Imagera API key, so Imagera knows whose balance pays;
 - what you put into the tool: the prompt or text, the settings, and the pictures, videos or sounds you attach;
-- the tag `dify`, which lets you see in your own usage what this plugin spent.
+- the tag `dify`, which lets you ask the Imagera API what this plugin spent.
 
 It does not send your name, your email address, your Dify account or the conversation around the tool call. If a prompt or a file holds personal data, that data is sent as part of it.
 
