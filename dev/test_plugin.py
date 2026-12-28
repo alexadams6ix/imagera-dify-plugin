@@ -178,7 +178,10 @@ class PluginTest(unittest.TestCase):
 
     def test_price_check_runs_nothing(self) -> None:
         out = self.call("estimate_price", model="z-image", prompt="a cup")
-        self.assertEqual((out["variables"]["price_usd"], self.runs(out)), (0.25, []))
+        self.assertEqual((out["variables"]["price_usd"], out["variables"]["most_usd"], self.runs(out)), (0.25, 0.4, []))
+        self.assertIn("would cost $0.25, or up to $0.40 if a backup server finishes it. Nothing was run.", out["text"])
+        out = self.call("estimate_price", model="z-image", prompt="one price")
+        self.assertIn("would cost $0.25. Nothing was run.", out["text"])
 
     def test_empty_balance_says_where_to_add_funds(self) -> None:
         self.assertIn("Add funds: https://platform.imagera.ai/billing", self.call("generate_image", key="poor", prompt="a cup")["error"])

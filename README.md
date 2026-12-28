@@ -1,6 +1,6 @@
 # Imagera for Dify
 
-**Author:** [imagera](https://imagera.ai) · **Version:** 0.1.0 · **Type:** tool · **Source:** https://github.com/alexadams6ix/imagera-dify-plugin · **Contact:** support@imagera.ai
+**Author:** [imagera](https://imagera.ai) · **Version:** 0.1.1 · **Type:** tool · **Source:** https://github.com/alexadams6ix/imagera-dify-plugin · **Contact:** support@imagera.ai
 
 Make pictures, videos, speech and music inside Dify workflows, chatflows and agents, with one API key from [Imagera](https://imagera.ai). We make Imagera and this plugin.
 
@@ -16,7 +16,7 @@ The plugin holds no list of models. It reads the models, their settings and thei
 | Generate speech | Speaks a text | yes |
 | Generate music | Makes a song or background music from a description | yes |
 | Run any model | Runs any model by its id: upscalers, lip sync, sound effects, 3D and more | yes |
-| Check price | Tells what a run costs without running it | no |
+| Check price | Tells what a run costs, and the most it can cost, without running it | no |
 | Get result | Collects the files of a run that was still going | no |
 | Find models | Searches the model list, or shows every setting of one model | no |
 

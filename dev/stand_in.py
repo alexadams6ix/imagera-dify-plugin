@@ -74,7 +74,7 @@ def answer(method: str, url: str, headers: dict[str, str], body: bytes | None) -
         place = "https://media.imagera.ai/upload/file/a.png"
         return 200, json.dumps({"url": "https://media.imagera.ai/a.png", "upload_url": place, "method": "PUT", "headers": {"Content-Type": sent["content_type"]}, "max_bytes": 50_000_000}).encode()
     if path.startswith("/v1/estimate/"):
-        return refusal(path.split("/")[-1], sent) or (200, json.dumps({"model": path.split("/")[-1], "usd": 0.25, "held_usd": 0.4, "currency": "usd", "credits": 9}).encode())
+        return refusal(path.split("/")[-1], sent) or (200, json.dumps({"model": path.split("/")[-1], "usd": 0.25, **({} if "one price" in str(sent) else {"held_usd": 0.4}), "currency": "usd", "credits": 9}).encode())
     if path.startswith("/v1/queue/requests/"):
         run = path.split("/")[4]
         how = runs.get(run, "")

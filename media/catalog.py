@@ -42,6 +42,11 @@ def by_price(models: list[Model]) -> list[Model]:
     return sorted((m for m in models if lowest_usd(m) is not None), key=lambda m: lowest_usd(m) or 0)
 
 
+def most_usd(price: dict[str, Any]) -> float:
+    """The most a run can cost. A backup server may finish it at a higher price; the API then names that price too."""
+    return float(price.get("held_usd") or price["usd"])
+
+
 def dollars(usd: float) -> str:
     """$1.20, $0.27, $0.008: two decimals, more only where the price has them."""
     whole, _, cents = f"{usd:.4f}".partition(".")

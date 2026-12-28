@@ -1,6 +1,6 @@
 # Dify 的 Imagera 插件
 
-**作者：** [imagera](https://imagera.ai) · **版本：** 0.1.0 · **类型：** 工具 · **源代码：** https://github.com/alexadams6ix/imagera-dify-plugin · **联系：** support@imagera.ai
+**作者：** [imagera](https://imagera.ai) · **版本：** 0.1.1 · **类型：** 工具 · **源代码：** https://github.com/alexadams6ix/imagera-dify-plugin · **联系：** support@imagera.ai
 
 用一个 [Imagera](https://imagera.ai) API 密钥，在 Dify 的工作流、对话流和智能体中生成图片、视频、语音和音乐。Imagera 和本插件都由我们开发。
 
@@ -16,7 +16,7 @@
 | 生成语音 | 朗读一段文字 | 是 |
 | 生成音乐 | 根据描述生成歌曲或背景音乐 | 是 |
 | 运行任意模型 | 按 ID 运行任意模型：放大、对口型、音效、3D 等 | 是 |
-| 查询价格 | 只查询费用，不实际运行 | 否 |
+| 查询价格 | 只查询费用和可能的最高费用，不实际运行 | 否 |
 | 获取结果 | 领取尚未完成的任务的文件 | 否 |
 | 查找模型 | 搜索模型列表，或查看某个模型的全部设置 | 否 |
 

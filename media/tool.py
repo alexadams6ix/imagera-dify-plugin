@@ -90,8 +90,7 @@ class ApiTool(Tool):
         """Runs the model. Above the price limit nothing is sent."""
         limit = given.get("max_price_usd")
         if limit not in (None, ""):
-            price = self.client.pricing.estimate(model["id"], body)
-            most = float(price.get("held_usd") or price["usd"])
+            most = catalog.most_usd(self.client.pricing.estimate(model["id"], body))
             if most > float(limit):
                 raise inputs.InputError(
                     f"This run can cost {catalog.dollars(most)}, more than your limit of {catalog.dollars(float(limit))}. Nothing was run."

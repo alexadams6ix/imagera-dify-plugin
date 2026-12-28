@@ -84,6 +84,9 @@ output_schema:
     price_usd:
       type: number
       description: What the run would cost in US dollars.
+    most_usd:
+      type: number
+      description: The most it can cost, when a backup server has to finish it.
 extra:
   python:
     source: tools/estimate_price.py

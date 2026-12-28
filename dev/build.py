@@ -11,7 +11,7 @@ from typing import Any
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 AUTHOR = NAME = "imagera"
 KEYS_PAGE = "https://platform.imagera.ai/keys"
 SOURCE = "https://github.com/alexadams6ix/imagera-dify-plugin"
@@ -325,6 +325,7 @@ TOOLS: dict[str, dict[str, Any]] = {
         "output": {
             "model": {"type": "string", "description": "The id of the model."},
             "price_usd": {"type": "number", "description": "What the run would cost in US dollars."},
+            "most_usd": {"type": "number", "description": "The most it can cost, when a backup server has to finish it."},
         },
     },
     "get_result": {
