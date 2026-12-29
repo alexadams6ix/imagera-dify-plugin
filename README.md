@@ -1,6 +1,6 @@
 # Imagera for Dify
 
-**Author:** [imagera](https://imagera.ai) · **Version:** 0.1.1 · **Type:** tool · **Source:** https://github.com/alexadams6ix/imagera-dify-plugin · **Contact:** support@imagera.ai
+**Author:** [imagera](https://imagera.ai) · **Version:** 0.1.2 · **Type:** tool · **Source:** https://github.com/alexadams6ix/imagera-dify-plugin · **Contact:** support@imagera.ai
 
 Make pictures, videos, speech and music inside Dify workflows, chatflows and agents, with one API key from [Imagera](https://imagera.ai). We make Imagera and this plugin.
 
@@ -65,6 +65,7 @@ Give the agent **Find models** and **Check price** next to the tools that make t
 |---|---|
 | Your key is refused | Make a new one at [platform.imagera.ai/keys](https://platform.imagera.ai/keys) and authorize again |
 | Not enough balance | Add funds in the console, or try with a key of the type Test |
+| The run may have started | The line dropped before the answer came. Look at [your runs](https://platform.imagera.ai/requests) before you run it again |
 | The model has no such setting | The message lists what the model takes; pick from that list or another model |
 
 Questions and mistakes: [open an issue](https://github.com/alexadams6ix/imagera-dify-plugin/issues) or write to support@imagera.ai. What the plugin sends and where: [PRIVACY.md](PRIVACY.md).

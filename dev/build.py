@@ -11,7 +11,7 @@ from typing import Any
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 AUTHOR = NAME = "imagera"
 KEYS_PAGE = "https://platform.imagera.ai/keys"
 SOURCE = "https://github.com/alexadams6ix/imagera-dify-plugin"

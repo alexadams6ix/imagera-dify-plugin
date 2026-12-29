@@ -200,6 +200,32 @@ class PluginTest(unittest.TestCase):
     def test_a_failed_run_says_why(self) -> None:
         self.assertIn("The model could not make this. Nothing was charged.", self.call("generate_image", prompt="fails")["error"])
 
+    def test_a_lost_answer_never_starts_a_second_run(self) -> None:
+        for prompt in ("lost start", "still being accepted"):
+            with self.subTest(prompt):
+                out = self.call("generate_image", prompt=prompt)
+                self.assertIsNone(out["error"])
+                sent = self.runs(out)
+                self.assertEqual((len(sent), len({one["headers"]["Idempotency-key"] for one in sent})), (2, 1))
+                self.assertEqual((out["variables"]["status"], len(out["files"])), ("COMPLETED", 1))
+        out = self.call("generate_image", prompt="no start")
+        self.assertIn("the run may have started. Look at https://platform.imagera.ai/requests before you run it again.", out["error"])
+        self.assertEqual(len({one["headers"]["Idempotency-key"] for one in self.runs(out)}), 1)
+
+    def test_a_line_that_drops_while_waiting_does_not_lose_the_run(self) -> None:
+        out = self.call("generate_image", prompt="lost look")
+        self.assertEqual((out["error"], out["variables"]["status"], len(self.runs(out))), (None, "COMPLETED", 1))
+        out = self.call("generate_image", prompt="no look", wait_seconds=1)
+        self.assertEqual((out["error"], out["variables"]["status"]), (None, "IN_QUEUE"))
+        self.assertIn(f'Call "Get result" with the request id {out["variables"]["request_id"]}', out["text"])
+        out = self.call("get_result", request_id=out["variables"]["request_id"], wait_seconds=0)
+        self.assertIn("Imagera cannot be reached. Call this again in a minute.", out["error"])
+
+    def test_a_file_that_cannot_be_fetched_comes_as_a_link(self) -> None:
+        out = self.call("generate_image", prompt="lost file")
+        self.assertEqual((out["error"], out["files"], out["links"]), (None, [], ["https://cdn.imagera.ai/lost-file.png"]))
+        self.assertEqual(out["variables"]["status"], "COMPLETED")
+
     def test_a_file_too_large_for_dify_comes_as_a_link(self) -> None:
         out = self.call("generate_image", prompt="big")
         self.assertEqual((out["files"], out["links"]), ([], ["https://cdn.imagera.ai/big.png"]))

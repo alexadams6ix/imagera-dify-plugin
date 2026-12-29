@@ -4,7 +4,7 @@ Models and schemas are the live ones (public, no key needed). Keys, prices, runs
 nothing. Every request the plugin sends is written to the file named in STAND_IN_LOG.
 
 The key picks the account ("good", "poor"; anything else is refused) and a word in the prompt picks how a run goes ("slow", "big",
-"fails", "foreign").
+"fails", "foreign") and where the line drops ("lost start", "no start", "lost look", "no look", "lost file").
 """
 
 import io
@@ -23,11 +23,15 @@ from email.message import Message
 from typing import Any
 from urllib.parse import urlsplit
 
+import httpx
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LIVE = "https://api.imagera.ai"
 KEPT = pathlib.Path(tempfile.gettempdir()) / "imagera-plugin-live"
 PIXEL = b"\x89PNG\r\n\x1a\n" + b"\0" * 32
 runs: dict[str, str] = {}
+keys: dict[str, str] = {}
+looks: dict[str, int] = {}
 
 
 def live(path: str) -> bytes:
@@ -62,6 +66,8 @@ def answer(method: str, url: str, headers: dict[str, str], body: bytes | None) -
     sent = json.loads(body) if body and headers.get("Content-type") == "application/json" else None
     with open(os.environ["STAND_IN_LOG"], "a", encoding="utf-8") as log:
         log.write(json.dumps({"method": method, "url": url, "body": sent, "headers": headers, "size": len(body or b"")}) + "\n")
+    if "lost-file" in path:
+        raise httpx.ReadTimeout("the line dropped")
     if not url.startswith(LIVE):
         return 200, b"\0" * (31 << 20) if "big" in path else PIXEL if method == "GET" else b""
     if key not in ("good", "poor"):
@@ -79,12 +85,15 @@ def answer(method: str, url: str, headers: dict[str, str], body: bytes | None) -
         run = path.split("/")[4]
         how = runs.get(run, "")
         done = "slow" not in how
+        looks[run] = looks.get(run, 0) + 1
+        if "no look" in how or ("lost look" in how and looks[run] == 1):
+            raise urllib.error.URLError("the line dropped")
         if path.endswith("/status"):
             state = "FAILED" if "fails" in how else "COMPLETED" if done else "IN_PROGRESS"
             return 200, json.dumps({"request_id": run, "status": state, "cost": {"usd": 0.25, "currency": "usd", "status": "settled" if done else "held"}}).encode()
         if "fails" in how:
             return problem(502, "provider_error", "The model could not make this. Nothing was charged.", retryable=False)
-        name = "big.png" if "big" in how else "one.png"
+        name = "big.png" if "big" in how else "lost-file.png" if "lost file" in how else "one.png"
         host = "cdn.example.com" if "foreign" in how else "cdn.imagera.ai"
         return 200, json.dumps({"request_id": run, "status": "COMPLETED", "model": "stand-in", "images": [{"url": f"https://{host}/{name}", "file_name": name, "content_type": "image/png"}]}).encode()
     if path.startswith("/v1/queue/"):
@@ -92,8 +101,15 @@ def answer(method: str, url: str, headers: dict[str, str], body: bytes | None) -
             return problem(402, "insufficient_balance", "This run costs $0.25 and the balance is $0.00.", top_up_url="https://platform.imagera.ai/billing")
         if refused := refusal(path.split("/")[-1], sent):
             return refused
-        run = f"run-{len(runs) + 1}"
-        runs[run] = str(sent.get("prompt") or sent.get("text") or "")
+        how, once = str(sent.get("prompt") or sent.get("text") or ""), headers["Idempotency-key"]
+        if "still being accepted" in how and once not in keys:
+            keys[once] = ""
+            return problem(409, "idempotency_conflict", "A request with this key is still being accepted.")
+        again = bool(keys.get(once))
+        run = keys.get(once) or f"run-{len(runs) + 1}"
+        keys[once], runs[run] = run, how
+        if "no start" in how or ("lost start" in how and not again):
+            raise urllib.error.URLError("the line dropped")
         return 202, json.dumps({"request_id": run, "status": "IN_QUEUE"}).encode()
     return problem(404, "not_found", path)
 
@@ -125,6 +141,8 @@ class Stored:
 class Storage:
     """The two calls of httpx that `media.files` makes."""
 
+    HTTPError = httpx.HTTPError
+
     @staticmethod
     def put(url: str, content: bytes, headers: dict[str, str], timeout: Any) -> Stored:
         return Stored(answer("PUT", url, headers, content)[1])
@@ -140,6 +158,7 @@ if __name__ == "__main__":
     os.chdir(ROOT)
     import imagera.client
     import media.files
+    import media.tool
 
     class Library:
         """urllib.request for the client, with our opener."""
@@ -152,4 +171,5 @@ if __name__ == "__main__":
 
     imagera.client.urllib = type("urllib", (), {"request": Library, "error": urllib.error, "parse": urllib.parse})
     media.files.httpx = Storage
+    media.tool.time = type("time", (), {"monotonic": time.monotonic, "sleep": lambda seconds: time.sleep(seconds / 50)})
     runpy.run_path(str(ROOT / "main.py"), run_name="__main__")

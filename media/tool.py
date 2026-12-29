@@ -1,7 +1,10 @@
 """The steps every tool of this plugin takes: choose the model, fill in its fields, check the price, run it, hand the files over."""
 
+import json
+import time
 import uuid
 from collections.abc import Generator
+from http.client import HTTPException
 from typing import Any
 
 from dify_plugin import Tool
@@ -17,6 +20,10 @@ Messages = Generator[ToolInvokeMessage, None, None]
 #: How long a tool waits before it hands back the request id. Dify itself ends a call after ten minutes.
 WAIT_SECONDS = 300
 LONGEST_WAIT = 540
+#: The line dropped, or something between here and the API answered in its place.
+LOST = (OSError, HTTPException, json.JSONDecodeError)
+#: Errors of the server after which certainly nothing was started.
+NOT_STARTED = ("provider_error", "price_unavailable", "wallet_unavailable")
 #: With no model picked, this many are tried, lowest starting price first.
 MOST_TRIES = 12
 
@@ -95,20 +102,52 @@ class ApiTool(Tool):
                 raise inputs.InputError(
                     f"This run can cost {catalog.dollars(most)}, more than your limit of {catalog.dollars(float(limit))}. Nothing was run."
                 )
-        # The key makes the submit safe to repeat: sent twice, it runs and is charged once.
-        job = self.client.queue.submit(model["id"], body, idempotency_key=str(uuid.uuid4()), tags=["dify"])
-        yield from self.collect(str(job["request_id"]), given)
+        yield from self.collect(self.start(model["id"], body), given, started=True)
 
-    def collect(self, request_id: str, given: Given) -> Messages:
-        """Waits for a run and hands its files over, or its request id when it takes longer."""
+    def start(self, model: str, body: dict[str, Any]) -> str:
+        """The request id of the new run. Without an answer the same key goes out again: it runs and is charged once."""
+        key = str(uuid.uuid4())
+        for pause in (1, 3, 9, 0):
+            try:
+                return str(self.client.queue.submit(model, body, idempotency_key=key, tags=["dify"])["request_id"])
+            except ImageraAPIError as error:
+                # A conflict: the first try is still being accepted.
+                unclear = error.status >= 500 and error.code not in NOT_STARTED
+                if not unclear and error.code != "idempotency_conflict":
+                    raise
+            except LOST:
+                pass
+            time.sleep(pause)
+        raise ValueError(
+            "Imagera did not answer, and the run may have started. Look at https://platform.imagera.ai/requests before you run it again."
+        )
+
+    def collect(self, request_id: str, given: Given, started: bool = False) -> Messages:
+        """Waits for a run and hands its files over, or its request id when it takes longer or the line drops."""
         asked = given.get("wait_seconds")
-        seconds = min(max(float(WAIT_SECONDS if asked in (None, "") else asked), 0), LONGEST_WAIT)
+        until = time.monotonic() + min(max(float(WAIT_SECONDS if asked in (None, "") else asked), 0), LONGEST_WAIT)
         seen: list[dict[str, Any]] = []
-        try:
-            result = self.client.queue.wait(request_id, on_status=seen.append, timeout=seconds)
-        except ImageraTimeoutError:
+        while True:
+            left = max(until - time.monotonic(), 0)
+            try:
+                result = self.client.queue.wait(request_id, on_status=seen.append, timeout=left)
+                break
+            except ImageraTimeoutError:
+                left = 0
+            except ImageraAPIError as error:
+                if not error.retryable or (seen and seen[-1]["status"] in ("FAILED", "CANCELLED")):
+                    raise
+            except LOST:
+                pass
+            if left:
+                time.sleep(min(left, 2))
+                continue
+            if not (seen or started):
+                raise ValueError("Imagera cannot be reached. Call this again in a minute.")
+            # Done, but its files did not arrive: for the workflow it still runs.
+            status = "IN_PROGRESS" if seen and seen[-1]["status"] == "COMPLETED" else str(seen[-1]["status"]) if seen else "IN_QUEUE"
             text = f'Still running. Call "Get result" with the request id {request_id} in a minute.'
-            yield from self.say(text, request_id=request_id, status=str(seen[-1]["status"]), links=[])
+            yield from self.say(text, request_id=request_id, status=status, links=[])
             return
         made = Imagera.files(result)
         usd = (seen[-1].get("cost") or {}).get("usd")

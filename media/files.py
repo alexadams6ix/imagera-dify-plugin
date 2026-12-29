@@ -45,14 +45,17 @@ def upload_all(client: Imagera, body: dict[str, Any]) -> dict[str, Any]:
 
 
 def download(item: dict[str, Any]) -> tuple[bytes, dict[str, str]] | None:
-    """The bytes of a finished file and what Dify wants to know about them, or None when it is too large to hand over."""
-    blob = bytearray()
-    with httpx.stream("GET", _ours(item["url"]), timeout=TIMEOUT) as answer:
-        answer.raise_for_status()
-        for chunk in answer.iter_bytes():
-            blob += chunk
-            if len(blob) > LARGEST_BYTES:
-                return None
+    """The bytes of a finished file and what Dify wants to know about them, or None when only its link can be handed over."""
+    blob, url = bytearray(), _ours(item["url"])
+    try:
+        with httpx.stream("GET", url, timeout=TIMEOUT) as answer:
+            answer.raise_for_status()
+            for chunk in answer.iter_bytes():
+                blob += chunk
+                if len(blob) > LARGEST_BYTES:
+                    return None
+    except httpx.HTTPError:
+        return None  # The run is paid. An error here would make an agent run it again.
     return bytes(blob), {"mime_type": item["content_type"], "filename": item["file_name"]}
 
 

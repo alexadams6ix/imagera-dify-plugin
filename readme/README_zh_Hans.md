@@ -1,6 +1,6 @@
 # Dify 的 Imagera 插件
 
-**作者：** [imagera](https://imagera.ai) · **版本：** 0.1.1 · **类型：** 工具 · **源代码：** https://github.com/alexadams6ix/imagera-dify-plugin · **联系：** support@imagera.ai
+**作者：** [imagera](https://imagera.ai) · **版本：** 0.1.2 · **类型：** 工具 · **源代码：** https://github.com/alexadams6ix/imagera-dify-plugin · **联系：** support@imagera.ai
 
 用一个 [Imagera](https://imagera.ai) API 密钥，在 Dify 的工作流、对话流和智能体中生成图片、视频、语音和音乐。Imagera 和本插件都由我们开发。
 
